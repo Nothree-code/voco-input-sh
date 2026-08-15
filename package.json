@@ -1,0 +1,26 @@
+{
+  "name": "voco-input-sh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Persistent VocoType voice input bridge: mic button + recording panel in the composer, auto-insert recognized text (dedupe, auto-launch/deploy, mtime-optimized polling).",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "dependencies": {
+    "react": "^18.2.0"
+  }
+}
