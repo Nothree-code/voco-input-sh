@@ -1,0 +1,7 @@
+# voco-input-sh bundle patch: inserts the VocoType voice input row.
+# Applied as a profile bundle layer (package.json dsh.bundle.patch manifest);
+# install with:
+#   dsh plugin --profile web add github:Nothree-code/voco-input-sh
+- insert:
+    - id: voco-input-sh
+      name: 'voco-input-sh'

@@ -1,8 +1,8 @@
 {
   "name": "voco-input-sh",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
-  "description": "Persistent VocoType voice input bridge: mic button + recording panel in the composer, auto-insert recognized text (dedupe, auto-launch/deploy, mtime-optimized polling).",
+  "description": "VocoType voice input bridge for DSH Web: mic button + recording panel in the composer, auto-insert recognized text (dedupe, auto-launch/deploy, mtime-optimized polling)",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -14,7 +14,11 @@
     },
     "./package.json": "./package.json"
   },
+  "license": "MIT",
   "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "inject": []
