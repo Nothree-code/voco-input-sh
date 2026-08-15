@@ -94,6 +94,18 @@ voco-input-sh/
 - [233stone/vocotype-cli](https://github.com/233stone/vocotype-cli) — VocoType 开源语音输入引擎
 - [DeepSeek Harness](https://github.com/deepseek-ai/dsh) — 本插件的宿主环境
 
+## 安全加固（v0.1.1）
+
+本版本根据三模型安全评估修订：
+
+- **部署操作改 POST + anti-CSRF token**：`/dsh-voco-ensure` 从 GET 改为 POST，必须携带 `/dsh-voco-token` 下发的每进程令牌，封堵跨站 `<img>` 触发「下载+静默安装」。
+- **供应链加固**：下载链路移除 `--ssl-no-revoke`；安装包固定 SHA-256（`5629de8a…02c5c2`），下载后先校验、不匹配即删除并中止，杜绝篡改/替换安装包。
+- **Origin/Sec-Fetch-Site 守卫**：全部 3 条路由拒绝跨站请求与外来 Origin。
+- **去掉硬编码用户路径**：日志路径完全基于 `%LOCALAPPDATA%`（回退 `homedir/AppData/Local`），换机器可用，不再泄漏主机用户名。
+- **GBK 日志回退**：日志按 UTF-8 读取失败时自动改用 GBK 解码，中文识别不再乱码。
+- **执行超时**：PowerShell 调用加 180s 超时，安装器卡住不再挂起路由；客户端 ensure 请求 120s 超时。
+- 升级方式：同步 `sync.ps1` 后**完全重启 dsh web**。
+
 ## License
 
 MIT

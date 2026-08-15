@@ -1,6 +1,6 @@
 {
   "name": "voco-input-sh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Persistent VocoType voice input bridge: mic button + recording panel in the composer, auto-insert recognized text (dedupe, auto-launch/deploy, mtime-optimized polling).",
   "type": "module",
