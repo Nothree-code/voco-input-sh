@@ -1,6 +1,6 @@
 {
   "name": "voco-input-sh",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "VocoType voice input bridge for DSH Web: mic button + recording panel in the composer, auto-insert recognized text (dedupe, auto-launch/deploy, mtime-optimized polling)",
   "type": "module",

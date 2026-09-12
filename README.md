@@ -13,6 +13,7 @@ DeepSeek Harness（dsh web）持久语音输入插件：在聊天输入框旁提
 - 🔁 **持续输入**：点一次按钮开始，连续说多句全部自动插入，再点按钮结束
 - 🔧 **错误重试**：面板出错时提供「重试」按钮
 - ⚡ **mtime 优化轮询**：日志文件无变化时不重复读取
+- 🔄 **日志轮转自适应**：VocoType 重启或日志轮转后自动重设读取游标，不会出现「说了话却不再插入」
 - 💾 **路径动态探测**：日志路径基于 `%LOCALAPPDATA%`，exe 探测 5 个常见安装位置，换机器可用
 
 ## 安装
@@ -86,15 +87,38 @@ voco-input-sh/
 │   ├── index.js      # Host：HTTP 路由（ensure/baseline/poll）
 │   └── client.js     # Client：按钮 + 录音面板（slots）
 ├── sync.ps1          # 一键同步到 node_modules
+├── CHANGELOG.md      # 版本变更记录
 └── README.md
 ```
+
+## DSH 兼容性
+
+**已验证宿主版本：dsh 0.1.5-rc.2**（当前版本无需改动即可工作）。
+
+本插件依赖的宿主契约及核对结果：
+
+| 依赖面 | 契约 | 0.1.5-rc.2 |
+| --- | --- | --- |
+| 清单 | `dsh.client.platform = "web"` + `exports["./client"]` | 未变 |
+| 客户端 bundle | `window.__ModuleLoader__.load({ id, factory })` | 未变 |
+| 插槽 | `conversation.input.right`、`conversation.input.dock` | 仍存在 |
+| 插槽 props | `InputZone = { session, input }`、`InputState.draft`、`inputActions.setDraft(text)` | 未变 |
+| Host 路由 | `webServer.register({ kind: 'exact', path, handler })` | 未变 |
+
+已知行为边界：
+
+- **输入框里的引用 chip 会降级为纯文本**。DSH 0.1.5 的输入框会把 `@文件` 引用渲染成 chip，而本插件通过
+  `inputActions.setDraft()` 整体替换草稿——这是当前唯一的公开写入路径，因此草稿里已有的 chip 会被写回成
+  它的文本形式。文字内容不会丢失，只失去 chip 外观。
+- **语音插入依赖 VocoType 的日志格式**（`session_id=… text=… 替换次数=N`）。VocoType 升级若改动日志格式，
+  需要同步更新 `lib/index.js` 的 `parseEntries`。
 
 ## 相关项目
 
 - [233stone/vocotype-cli](https://github.com/233stone/vocotype-cli) — VocoType 开源语音输入引擎
 - [DeepSeek Harness](https://github.com/deepseek-ai/dsh) — 本插件的宿主环境
 
-## 安全加固（v0.1.1）
+## 安全加固（v0.1.1 起）
 
 本版本根据三模型安全评估修订：
 
@@ -105,6 +129,10 @@ voco-input-sh/
 - **GBK 日志回退**：日志按 UTF-8 读取失败时自动改用 GBK 解码，中文识别不再乱码。
 - **执行超时**：PowerShell 调用加 180s 超时，安装器卡住不再挂起路由；客户端 ensure 请求 120s 超时。
 - 升级方式：同步 `sync.ps1` 后**完全重启 dsh web**。
+
+## 版本历史
+
+见 [CHANGELOG.md](./CHANGELOG.md)。当前版本 **v0.2.1**（验证 dsh 0.1.5-rc.2 兼容性，修复日志轮转后不再插入的问题）。
 
 ## License
 
