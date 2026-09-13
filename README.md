@@ -93,7 +93,7 @@ voco-input-sh/
 
 ## DSH 兼容性
 
-**已验证宿主版本：dsh 0.1.5-rc.2**（当前版本无需改动即可工作）。
+**已验证宿主版本：dsh 0.1.5-rc.2**。
 
 本插件依赖的宿主契约及核对结果：
 
@@ -104,6 +104,12 @@ voco-input-sh/
 | 插槽 | `conversation.input.right`、`conversation.input.dock` | 仍存在 |
 | 插槽 props | `InputZone = { session, input }`、`InputState.draft`、`inputActions.setDraft(text)` | 未变 |
 | Host 路由 | `webServer.register({ kind: 'exact', path, handler })` | 未变 |
+| **客户端 `inject`** | 插件对象必须声明 `inject: ['slots', 'timer']` | **v0.2.2 修复** |
+
+> ⚠️ **客户端必须声明 `inject`**。若只导出 `apply`，cordis 不会等待服务就绪就调用它，
+> `ctx.get('slots')` 会拿到 `undefined`，插件便**静默注册不出任何 UI**（按钮消失，控制台也没有报错）。
+> v0.2.1 及更早版本正是踩了这个坑，v0.2.2 已修复。同机对照：`dsh-prompt-enhancer` 声明了
+> `inject: ['timer']`，所以不受影响。
 
 已知行为边界：
 
@@ -132,7 +138,7 @@ voco-input-sh/
 
 ## 版本历史
 
-见 [CHANGELOG.md](./CHANGELOG.md)。当前版本 **v0.2.1**（验证 dsh 0.1.5-rc.2 兼容性，修复日志轮转后不再插入的问题）。
+见 [CHANGELOG.md](./CHANGELOG.md)。当前版本 **v0.2.2** —— 修复客户端漏声明 `inject` 导致的「麦克风按钮不显示」。
 
 ## License
 

@@ -5,6 +5,38 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.2] - 2026-09-13
+
+### 修复（关键）
+
+- **麦克风按钮完全不显示**。
+
+  客户端的 `apply(ctx)` 依赖 `ctx.get('slots')`，但插件对象**只导出了 `apply`，没有声明 `inject`**。
+  cordis 因此不会等待服务就绪就调用 `apply`，而此时 `slots` 尚未注册，`ctx.get('slots')` 返回
+  `undefined`；旧代码写的是 `if (slots === undefined) return;` —— **静默返回**。结果是
+  **按钮不出现、控制台也没有任何报错**，极难自查。
+
+  修复：
+
+  - `exports.inject = ['slots', 'timer']`，让 cordis 等到这两个服务就绪后再调用 `apply`；
+  - 兜底分支由静默 `return` 改为 `console.error('[voco] slots service unavailable…')`，契约再变时会出声；
+  - 两处 slot 注册补上 `label`，`order` 由 `10` 调整为 `12`（让开 `dsh-prompt-enhancer` 已占用的 10/11）。
+
+### 更正
+
+- v0.2.1 曾判断「无需改动代码即可兼容 dsh 0.1.5-rc.2」。该结论**只对 host 端成立**——路由层契约
+  确实没变，实测 `/dsh-voco-token`、`/dsh-voco-baseline` 均返回 200。但**客户端并不成立**：上面这个
+  `inject` 缺失，正是被新版客户端加载时序暴露出来的真实缺陷。换言之，**v0.2.1 的按钮在
+  dsh 0.1.5-rc.2 上是不可见的**，请升级到 v0.2.2。
+
+### 验证
+
+- `node --check` 通过。
+- vm 沙箱执行 bundle：`exports` 键为 `['inject','apply']`，`slots.register` 命中 2 次
+  （`conversation.input.right#vocotype-paste`、`conversation.input.dock#vocotype-panel`），按钮组件可产出 `button` 元素。
+- 真机验证（无头 Chrome + CDP，连运行中的 dsh 0.1.5-rc.2 实例）：
+  `document.querySelectorAll('.voco-mic-btn').length` **由 0 变为 1**，页面无 console 报错。
+
 ## [0.2.1] - 2026-09-12
 
 ### 适配
@@ -66,7 +98,8 @@
 - 读取 VocoType 识别日志、去重后自动写入输入框草稿。
 - 自动检测 / 启动 / 部署 VocoType（含安装包下载与静默安装）。
 
-[0.2.1]: https://github.com/Nothree-code/voco-input-sh/compare/v0.2.0...v0.2.1
+[0.2.2]: https://github.com/Nothree-code/voco-input-sh/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/Nothree-code/voco-input-sh/compare/8ffb189...v0.2.1
 [0.2.0]: https://github.com/Nothree-code/voco-input-sh/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Nothree-code/voco-input-sh/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Nothree-code/voco-input-sh/releases/tag/v0.1.0
